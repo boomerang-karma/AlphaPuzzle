@@ -1,98 +1,88 @@
-# vinext-starter
+# Word Trails
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Word Trails is an offline-first educational crossword app for curious kids ages
+6–12. It turns a short crossword session into a gentle learning loop:
 
-## Prerequisites
+1. choose a themed trail;
+2. fill the grid with touch, keyboard, or the on-screen letter pad;
+3. check answers with gentle feedback;
+4. reveal definitions and fun facts;
+5. earn stars, badges, and a growing word backpack.
 
-- Node.js `>=22.13.0`
+The experience is designed for phones, tablets, and iPad-style split layouts.
+Progress, settings, and the parent PIN are stored locally on the device. There
+are no ads, accounts, external links, or user-generated content in the starter
+release.
 
-## Quick Start
+## Product surface
+
+- `core/`: puzzle models, content packs, puzzle engine, persistence, and speech
+  helpers.
+- `features/puzzle-play/`: responsive crossword grid, clue panel, hints,
+  keyboard input, validation, and completion flow.
+- `features/home/`, `features/explore/`, `features/progress/`: learner-facing
+  discovery and progress views.
+- `features/onboarding/`, `features/parent/`, `features/rewards/`: profile
+  setup, parent gate/reporting, accessibility controls, and celebrations.
+- `shared/`: reusable visual primitives.
+- `public/sw.js`: cache-first service worker for app-shell offline play.
+- `staticwebapp.config.json`: Azure Static Web Apps routing and security headers.
+
+## Local development
+
+Prerequisite: Node.js `>=22.13.0`.
 
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+Open the local URL printed by vinext. The first launch opens a learner setup
+screen; the default parent PIN is `2468` and can be changed in Grown-ups.
 
-## Included Shape
+## Verification
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+npm run test:types
+npm run lint
+npm test
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+`npm run build` validates the Cloudflare/Vinext edge bundle used by the
+connected site host. `npm run build:azure` produces a static export in `out/`
+for Azure Static Web Apps.
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+## Deploy to Azure Static Web Apps
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+This repository is ready for either Azure Static Web Apps CLI or GitHub
+Actions.
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+### CLI
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+```bash
+npm install
+npm run build:azure
+npx @azure/static-web-apps-cli deploy
+```
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+The checked-in `swa-cli.config.json` points the CLI at the `out/` export, and
+`staticwebapp.config.json` enables the SPA fallback and safe default headers.
 
-## Useful Commands
+### GitHub Actions
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+The workflow at
+`.github/workflows/azure-static-web-apps.yml` runs `npm run build:azure` and
+deploys `out/`. Add the Azure deployment token to the repository secret named
+`AZURE_STATIC_WEB_APPS_API_TOKEN`, then push to `main`.
 
-## Learn More
+Set `NEXT_PUBLIC_SITE_URL` in the build environment to the final Azure hostname
+when you want Open Graph metadata to use that hostname. It defaults to
+`https://word-trails.azurestaticapps.net` for previews.
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+## Content and extension points
+
+Add a new themed trail in `core/content/puzzles.ts`. The puzzle engine accepts
+across/down entries with shared cells, so new content can be curated and
+validated without touching UI code. The next natural modules are a reviewed
+content import pipeline, localized clue packs, audio assets, and optional
+parent-controlled cloud sync.
