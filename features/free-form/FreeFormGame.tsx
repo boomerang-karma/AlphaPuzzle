@@ -10,9 +10,15 @@ import {
 } from "react";
 import type { FreeFormBoard, FreeFormResult } from "@/core/domain/free-form";
 import {
+  KID_WORD_BANK,
+  KID_WORD_BANK_SIZE,
+} from "@/core/content/kid-word-bank";
+import {
   canAddTile,
+  findMissedWordHints,
   pathToWord,
   shuffleWordHuntPattern,
+  WordPathHint,
 } from "@/core/services/word-hunt-engine";
 import { Icon } from "@/shared/components/Icon";
 
@@ -62,6 +68,8 @@ export function FreeFormGame({
   const [feedback, setFeedback] = useState("Trace any three-letter word you can find.");
   const [celebratedPath, setCelebratedPath] = useState<number[]>([]);
   const [result, setResult] = useState<FreeFormResult | null>(null);
+  const [missedHints, setMissedHints] = useState<WordPathHint[]>([]);
+  const [activeHintIndex, setActiveHintIndex] = useState(0);
   const pathRef = useRef<number[]>([]);
   const foundWordsRef = useRef<string[]>([]);
   const scoreRef = useRef(0);
@@ -72,7 +80,11 @@ export function FreeFormGame({
   const completedRef = useRef(false);
   const celebrationTimerRef = useRef<number | null>(null);
   const acceptedWords = useMemo(
-    () => new Set(board.acceptedWords.map((word) => word.toUpperCase())),
+    () =>
+      new Set([
+        ...KID_WORD_BANK,
+        ...board.acceptedWords.map((word) => word.toUpperCase()),
+      ]),
     [board.acceptedWords],
   );
   const boardTiles = useMemo(
@@ -80,6 +92,11 @@ export function FreeFormGame({
     [board.size, board.tiles, variation.index],
   );
   const currentWord = pathToWord(boardTiles, path);
+  const activeHint = result ? missedHints[activeHintIndex] : null;
+  const featuredDefinition = activeHint
+    ? board.featuredWords.find((item) => item.word === activeHint.word)
+        ?.definition
+    : undefined;
 
   const updatePath = useCallback((nextPath: number[]) => {
     pathRef.current = nextPath;
@@ -105,12 +122,34 @@ export function FreeFormGame({
         timeRemaining: finalTime,
         completedAt: new Date().toISOString(),
       };
+      const nextHints = findMissedWordHints({
+        tiles: boardTiles,
+        size: board.size,
+        wordBank: KID_WORD_BANK,
+        foundWords: finalWords,
+        priorityWords: [
+          ...board.featuredWords.map((item) => item.word),
+          ...board.acceptedWords,
+        ],
+        limit: 10,
+      });
       setStatus("finished");
       setResult(nextResult);
+      setMissedHints(nextHints);
+      setActiveHintIndex(0);
       updatePath([]);
       onComplete(nextResult);
     },
-    [board.id, onComplete, timeRemaining, updatePath],
+    [
+      board.acceptedWords,
+      board.featuredWords,
+      board.id,
+      board.size,
+      boardTiles,
+      onComplete,
+      timeRemaining,
+      updatePath,
+    ],
   );
 
   useEffect(() => {
@@ -132,6 +171,16 @@ export function FreeFormGame({
     },
     [],
   );
+
+  useEffect(() => {
+    if (!result || missedHints.length < 2) return;
+    const hintTimer = window.setInterval(
+      () =>
+        setActiveHintIndex((current) => (current + 1) % missedHints.length),
+      3000,
+    );
+    return () => window.clearInterval(hintTimer);
+  }, [missedHints.length, result]);
 
   const appendTile = useCallback(
     (tileIndex: number) => {
@@ -259,6 +308,8 @@ export function FreeFormGame({
     setFoundWords([]);
     setScore(0);
     setResult(null);
+    setMissedHints([]);
+    setActiveHintIndex(0);
     setFeedback("Trace any three-letter word you can find.");
     setCelebratedPath([]);
     updatePath([]);
@@ -306,11 +357,12 @@ export function FreeFormGame({
               const selectionIndex = path.indexOf(tileIndex);
               const selected = selectionIndex >= 0;
               const celebrated = celebratedPath.includes(tileIndex);
+              const suggested = activeHint?.path.includes(tileIndex) ?? false;
               return (
                 <button
                   type="button"
                   role="gridcell"
-                  className={["word-hunt-tile", selected ? "is-selected" : "", celebrated ? "is-celebrated" : ""].filter(Boolean).join(" ")}
+                  className={["word-hunt-tile", selected ? "is-selected" : "", celebrated ? "is-celebrated" : "", suggested ? "is-suggested" : ""].filter(Boolean).join(" ")}
                   data-free-form-tile={tileIndex}
                   aria-selected={selected}
                   aria-label={`Tile ${tileIndex + 1}, letter ${letter}${selected ? `, selection ${selectionIndex + 1}` : ""}`}
@@ -339,6 +391,9 @@ export function FreeFormGame({
             <b>Every word is your choice</b>
             <p>Trace any word with 3 or more letters. Every variation changes the pattern and pace; move sideways, up, down, or diagonally without using a tile twice.</p>
           </div>
+          <p className="free-form-bank-count">
+            Checking {KID_WORD_BANK_SIZE.toLocaleString()} kid-friendly words
+          </p>
           <div className="free-form-found-list" aria-live="polite">
             {foundWords.length ? foundWords.map((word) => <span key={word}>{word}</span>) : <p>Words you discover will collect here.</p>}
           </div>
@@ -363,6 +418,30 @@ export function FreeFormGame({
               <div><strong>{formatTime(result.timeRemaining)}</strong><span>left</span></div>
             </div>
             <div className="result-word-list">{result.wordsFound.length ? result.wordsFound.map((word) => <span key={word}>{word}</span>) : <span>Start with a short three-letter word.</span>}</div>
+            {activeHint ? (
+              <div className="missed-word-replay" aria-live="polite">
+                <span className="eyebrow">
+                  You could also make · {activeHintIndex + 1}/{missedHints.length}
+                </span>
+                <h2>{activeHint.word}</h2>
+                <p>{featuredDefinition ?? "Follow the glowing tiles to trace this word."}</p>
+                <div
+                  className="missed-word-mini-grid"
+                  style={{ gridTemplateColumns: `repeat(${board.size}, 1fr)` }}
+                  aria-label={`Highlighted path for ${activeHint.word}`}
+                >
+                  {boardTiles.map((letter, index) => (
+                    <i
+                      className={activeHint.path.includes(index) ? "is-highlighted" : ""}
+                      key={`${letter}-${index}`}
+                    >
+                      {letter}
+                    </i>
+                  ))}
+                </div>
+                <small>Next missed-word trail appears in about 3 seconds.</small>
+              </div>
+            ) : null}
             <div className="completion-actions">
               <button type="button" className="secondary-button" onClick={resetGame}>Play again</button>
               <button type="button" className="primary-button" onClick={onFindAnother}>Find another game <Icon name="forward" /></button>

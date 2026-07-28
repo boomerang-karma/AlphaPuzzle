@@ -31,6 +31,77 @@ export function pathToWord(tiles: string[], path: number[]): string {
   return path.map((index) => tiles[index] ?? "").join("");
 }
 
+export interface WordPathHint {
+  word: string;
+  path: number[];
+}
+
+export function findWordPath(
+  tiles: string[],
+  size: number,
+  word: string,
+): number[] | null {
+  const normalized = word.toUpperCase();
+  if (normalized.length < 3) return null;
+
+  const trace = (tileIndex: number, offset: number, path: number[]): number[] | null => {
+    if (tiles[tileIndex] !== normalized[offset]) return null;
+    const nextPath = [...path, tileIndex];
+    if (offset === normalized.length - 1) return nextPath;
+
+    for (let nextIndex = 0; nextIndex < tiles.length; nextIndex += 1) {
+      if (nextPath.includes(nextIndex)) continue;
+      if (!isNeighbor(tileIndex, nextIndex, size)) continue;
+      const foundPath = trace(nextIndex, offset + 1, nextPath);
+      if (foundPath) return foundPath;
+    }
+    return null;
+  };
+
+  for (let startIndex = 0; startIndex < tiles.length; startIndex += 1) {
+    const path = trace(startIndex, 0, []);
+    if (path) return path;
+  }
+  return null;
+}
+
+export function findMissedWordHints({
+  tiles,
+  size,
+  wordBank,
+  foundWords,
+  priorityWords = [],
+  limit = 10,
+}: {
+  tiles: string[];
+  size: number;
+  wordBank: Iterable<string>;
+  foundWords: string[];
+  priorityWords?: string[];
+  limit?: number;
+}): WordPathHint[] {
+  const foundSet = new Set(foundWords.map((word) => word.toUpperCase()));
+  const candidates = [
+    ...priorityWords,
+    ...wordBank,
+  ].map((word) => word.toUpperCase());
+  const seen = new Set<string>();
+  const hints: WordPathHint[] = [];
+
+  for (const word of candidates) {
+    if (word.length < 3 || word.length > 8 || foundSet.has(word) || seen.has(word)) {
+      continue;
+    }
+    seen.add(word);
+    const path = findWordPath(tiles, size, word);
+    if (!path) continue;
+    hints.push({ word, path });
+    if (hints.length === limit) break;
+  }
+
+  return hints;
+}
+
 /**
  * Repositions a square board using rotations and reflections. These preserve
  * every neighboring path while making a familiar puzzle feel fresh each play.

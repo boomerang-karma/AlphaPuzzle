@@ -5,12 +5,17 @@ import {
   canAddTile,
   classifyWord,
   createWordHuntResult,
+  findMissedWordHints,
   isNeighbor,
   pathToWord,
   shuffleWordHuntPattern,
 } from "../core/services/word-hunt-engine.ts";
 import { WORD_HUNT_BOXES } from "../core/content/word-hunts.ts";
 import { FREE_FORM_BOARDS } from "../core/content/free-form.ts";
+import {
+  KID_WORD_BANK,
+  KID_WORD_BANK_SIZE,
+} from "../core/content/kid-word-bank.ts";
 
 const box = {
   id: "test-box",
@@ -181,5 +186,28 @@ test("all 20 free-form variations keep words traceable", () => {
         );
       }
     }
+  }
+});
+
+test("the Word Wilds bank has at least 1,000 kid-friendly entries", () => {
+  assert.ok(KID_WORD_BANK_SIZE >= 1000);
+});
+
+test("suggests up to ten missed words with traceable highlight paths", () => {
+  const board = FREE_FORM_BOARDS[0];
+  const hints = findMissedWordHints({
+    tiles: board.tiles,
+    size: board.size,
+    wordBank: KID_WORD_BANK,
+    foundWords: ["FLOWER"],
+    priorityWords: board.featuredWords.map((item) => item.word),
+    limit: 10,
+  });
+
+  assert.equal(hints.length, 10);
+  assert.equal(hints.some((hint) => hint.word === "FLOWER"), false);
+  assert.equal(new Set(hints.map((hint) => hint.word)).size, hints.length);
+  for (const hint of hints) {
+    assert.equal(pathToWord(board.tiles, hint.path), hint.word);
   }
 });
