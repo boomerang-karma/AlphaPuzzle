@@ -52,3 +52,18 @@ test("keeps the static deployment contract in the project", async () => {
   assert.match(serviceWorker, /word-trails-v1/);
   await access(new URL("../public/og.png", import.meta.url));
 });
+
+test("uses the prebuilt out directory for Azure deployment", async () => {
+  const workflow = await readFile(
+    new URL(
+      "../.github/workflows/azure-static-web-apps-salmon-dune-0a416530f.yml",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+
+  assert.match(workflow, /app_location: ["']out["']/);
+  assert.match(workflow, /output_location: ["']["']/);
+  assert.match(workflow, /skip_app_build: true/);
+  assert.match(workflow, /test -f out\/index\.html/);
+});
