@@ -9,7 +9,11 @@ import {
   useState,
 } from "react";
 import type { FreeFormBoard, FreeFormResult } from "@/core/domain/free-form";
-import { canAddTile, pathToWord } from "@/core/services/word-hunt-engine";
+import {
+  canAddTile,
+  pathToWord,
+  shuffleWordHuntPattern,
+} from "@/core/services/word-hunt-engine";
 import { Icon } from "@/shared/components/Icon";
 
 type GameStatus = "ready" | "playing" | "finished";
@@ -30,6 +34,10 @@ function scoreForWord(word: string, timeRemaining: number) {
   return word.length * 65 + Math.max(0, word.length - 3) * 40 + Math.round(timeRemaining / 8);
 }
 
+function choosePattern() {
+  return Math.floor(Math.random() * 7) + 1;
+}
+
 export function FreeFormGame({
   board,
   reducedMotion,
@@ -38,6 +46,7 @@ export function FreeFormGame({
   onFindAnother,
 }: FreeFormGameProps) {
   const [status, setStatus] = useState<GameStatus>("ready");
+  const [pattern, setPattern] = useState(choosePattern);
   const [timeRemaining, setTimeRemaining] = useState(board.durationSeconds);
   const [path, setPath] = useState<number[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
@@ -58,7 +67,11 @@ export function FreeFormGame({
     () => new Set(board.acceptedWords.map((word) => word.toUpperCase())),
     [board.acceptedWords],
   );
-  const currentWord = pathToWord(board.tiles, path);
+  const boardTiles = useMemo(
+    () => shuffleWordHuntPattern(board.tiles, board.size, pattern),
+    [board.size, board.tiles, pattern],
+  );
+  const currentWord = pathToWord(boardTiles, path);
 
   const updatePath = useCallback((nextPath: number[]) => {
     pathRef.current = nextPath;
@@ -128,7 +141,7 @@ export function FreeFormGame({
 
   const submitPath = useCallback(
     (submittedPath = pathRef.current) => {
-      const word = pathToWord(board.tiles, submittedPath).toUpperCase();
+      const word = pathToWord(boardTiles, submittedPath).toUpperCase();
       if (word.length < 3) {
         setFeedback("Keep going—free-form words need at least three letters.");
         return;
@@ -160,7 +173,7 @@ export function FreeFormGame({
         reducedMotion ? 10 : 650,
       );
     },
-    [acceptedWords, board.tiles, reducedMotion, timeRemaining, updatePath],
+    [acceptedWords, boardTiles, reducedMotion, timeRemaining, updatePath],
   );
 
   const tileIndexFromPoint = (clientX: number, clientY: number) => {
@@ -238,6 +251,7 @@ export function FreeFormGame({
     setResult(null);
     setFeedback("Trace any three-letter word you can find.");
     setCelebratedPath([]);
+    setPattern(choosePattern());
     updatePath([]);
   };
 
@@ -253,7 +267,7 @@ export function FreeFormGame({
         </div>
         <div className="puzzle-mini-stats">
           <span title="Words found"><Icon name="book" /> {foundWords.length}</span>
-          <span>Any word trail</span>
+          <span>Pattern shuffle</span>
         </div>
       </header>
 
@@ -279,7 +293,7 @@ export function FreeFormGame({
             role="grid"
             aria-label={`${board.title} letter grid. Choose neighboring letters to make any word.`}
           >
-            {board.tiles.map((letter, tileIndex) => {
+            {boardTiles.map((letter, tileIndex) => {
               const selectionIndex = path.indexOf(tileIndex);
               const selected = selectionIndex >= 0;
               const celebrated = celebratedPath.includes(tileIndex);

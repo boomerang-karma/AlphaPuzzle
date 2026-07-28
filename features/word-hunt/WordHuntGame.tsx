@@ -15,6 +15,7 @@ import {
   classifyWord,
   createWordHuntResult,
   pathToWord,
+  shuffleWordHuntPattern,
 } from "@/core/services/word-hunt-engine";
 import { Icon } from "@/shared/components/Icon";
 
@@ -33,6 +34,10 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function choosePattern() {
+  return Math.floor(Math.random() * 7) + 1;
+}
+
 export function WordHuntGame({
   box,
   reducedMotion,
@@ -41,6 +46,7 @@ export function WordHuntGame({
   onFindAnother,
 }: WordHuntGameProps) {
   const [status, setStatus] = useState<GameStatus>("ready");
+  const [pattern, setPattern] = useState(choosePattern);
   const [timeRemaining, setTimeRemaining] = useState(box.durationSeconds);
   const [path, setPath] = useState<number[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
@@ -64,7 +70,11 @@ export function WordHuntGame({
     () => new Set(box.targets.map((target) => target.word)),
     [box.targets],
   );
-  const currentWord = pathToWord(box.tiles, path);
+  const boardTiles = useMemo(
+    () => shuffleWordHuntPattern(box.tiles, box.size, pattern),
+    [box.size, box.tiles, pattern],
+  );
+  const currentWord = pathToWord(boardTiles, path);
   const targetWordsFound = foundWords.filter((word) =>
     targetSet.has(word),
   ).length;
@@ -137,7 +147,7 @@ export function WordHuntGame({
 
   const submitPath = useCallback(
     (submittedPath = pathRef.current) => {
-      const word = pathToWord(box.tiles, submittedPath);
+      const word = pathToWord(boardTiles, submittedPath);
       if (word.length < 3) {
         setFeedback("Keep going—words need at least three letters.");
         return;
@@ -189,6 +199,7 @@ export function WordHuntGame({
       }
     },
     [
+      boardTiles,
       box,
       finishGame,
       reducedMotion,
@@ -280,6 +291,7 @@ export function WordHuntGame({
     setResult(null);
     setFeedback("Swipe across neighboring tiles, or tap them one by one.");
     setCelebratedPath([]);
+    setPattern(choosePattern());
     updatePath([]);
   };
 
@@ -301,7 +313,7 @@ export function WordHuntGame({
           <span title="Words found">
             <Icon name="box" /> {foundWords.length}
           </span>
-          <span>Neighbor swipe</span>
+          <span>Pattern shuffle</span>
         </div>
       </header>
 
@@ -332,7 +344,7 @@ export function WordHuntGame({
             role="grid"
             aria-label={`${box.title} letter grid. Choose neighboring letters to make words.`}
           >
-            {box.tiles.map((letter, tileIndex) => {
+            {boardTiles.map((letter, tileIndex) => {
               const selectionIndex = path.indexOf(tileIndex);
               const selected = selectionIndex >= 0;
               const celebrated = celebratedPath.includes(tileIndex);

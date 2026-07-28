@@ -7,6 +7,7 @@ import {
   createWordHuntResult,
   isNeighbor,
   pathToWord,
+  shuffleWordHuntPattern,
 } from "../core/services/word-hunt-engine.ts";
 import { WORD_HUNT_BOXES } from "../core/content/word-hunts.ts";
 import { FREE_FORM_BOARDS } from "../core/content/free-form.ts";
@@ -127,6 +128,28 @@ test("every curated target can be traced through the shipped board", () => {
   }
 });
 
+test("every shuffled pattern keeps puzzle-box targets solvable", () => {
+  for (const shippedBox of WORD_HUNT_BOXES) {
+    for (let pattern = 1; pattern < 8; pattern += 1) {
+      const shuffledBoard = {
+        ...shippedBox,
+        tiles: shuffleWordHuntPattern(
+          shippedBox.tiles,
+          shippedBox.size,
+          pattern,
+        ),
+      };
+      for (const target of shuffledBoard.targets) {
+        assert.equal(
+          canTraceWord(shuffledBoard, target.word),
+          true,
+          `${shuffledBoard.id} pattern ${pattern}: ${target.word} must be traceable`,
+        );
+      }
+    }
+  }
+});
+
 test("every free-form word can be traced through its board", () => {
   for (const board of FREE_FORM_BOARDS) {
     for (const word of board.acceptedWords) {
@@ -135,6 +158,24 @@ test("every free-form word can be traced through its board", () => {
         true,
         `${board.id}: ${word} must be traceable`,
       );
+    }
+  }
+});
+
+test("every shuffled pattern keeps free-form words traceable", () => {
+  for (const board of FREE_FORM_BOARDS) {
+    for (let pattern = 1; pattern < 8; pattern += 1) {
+      const shuffledBoard = {
+        ...board,
+        tiles: shuffleWordHuntPattern(board.tiles, board.size, pattern),
+      };
+      for (const word of shuffledBoard.acceptedWords) {
+        assert.equal(
+          canTraceWord(shuffledBoard, word),
+          true,
+          `${shuffledBoard.id} pattern ${pattern}: ${word} must be traceable`,
+        );
+      }
     }
   }
 });

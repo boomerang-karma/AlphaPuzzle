@@ -31,6 +31,61 @@ export function pathToWord(tiles: string[], path: number[]): string {
   return path.map((index) => tiles[index] ?? "").join("");
 }
 
+/**
+ * Repositions a square board using rotations and reflections. These preserve
+ * every neighboring path while making a familiar puzzle feel fresh each play.
+ */
+export function shuffleWordHuntPattern(
+  tiles: string[],
+  size: number,
+  pattern: number,
+): string[] {
+  if (tiles.length !== size * size) return tiles;
+
+  const normalizedPattern = ((pattern % 8) + 8) % 8;
+  const shuffled = Array<string>(tiles.length);
+
+  tiles.forEach((letter, sourceIndex) => {
+    const row = Math.floor(sourceIndex / size);
+    const col = sourceIndex % size;
+    let nextRow = row;
+    let nextCol = col;
+
+    switch (normalizedPattern) {
+      case 1:
+        nextRow = col;
+        nextCol = size - 1 - row;
+        break;
+      case 2:
+        nextRow = size - 1 - row;
+        nextCol = size - 1 - col;
+        break;
+      case 3:
+        nextRow = size - 1 - col;
+        nextCol = row;
+        break;
+      case 4:
+        nextCol = size - 1 - col;
+        break;
+      case 5:
+        nextRow = size - 1 - row;
+        break;
+      case 6:
+        nextRow = col;
+        nextCol = row;
+        break;
+      case 7:
+        nextRow = size - 1 - col;
+        nextCol = size - 1 - row;
+        break;
+    }
+
+    shuffled[nextRow * size + nextCol] = letter;
+  });
+
+  return shuffled;
+}
+
 export function classifyWord(
   box: WordHuntBox,
   word: string,
