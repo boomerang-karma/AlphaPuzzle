@@ -128,22 +128,22 @@ test("every curated target can be traced through the shipped board", () => {
   }
 });
 
-test("every shuffled pattern keeps puzzle-box targets solvable", () => {
+test("all 20 puzzle-box variations keep targets solvable", () => {
   for (const shippedBox of WORD_HUNT_BOXES) {
-    for (let pattern = 1; pattern < 8; pattern += 1) {
+    for (let variation = 0; variation < 20; variation += 1) {
       const shuffledBoard = {
         ...shippedBox,
         tiles: shuffleWordHuntPattern(
           shippedBox.tiles,
           shippedBox.size,
-          pattern,
+          variation % 8,
         ),
       };
       for (const target of shuffledBoard.targets) {
         assert.equal(
           canTraceWord(shuffledBoard, target.word),
           true,
-          `${shuffledBoard.id} pattern ${pattern}: ${target.word} must be traceable`,
+          `${shuffledBoard.id} variation ${variation + 1}: ${target.word} must be traceable`,
         );
       }
     }
@@ -162,18 +162,22 @@ test("every free-form word can be traced through its board", () => {
   }
 });
 
-test("every shuffled pattern keeps free-form words traceable", () => {
+test("all 20 free-form variations keep words traceable", () => {
   for (const board of FREE_FORM_BOARDS) {
-    for (let pattern = 1; pattern < 8; pattern += 1) {
+    for (let variation = 0; variation < 20; variation += 1) {
       const shuffledBoard = {
         ...board,
-        tiles: shuffleWordHuntPattern(board.tiles, board.size, pattern),
+        tiles: shuffleWordHuntPattern(
+          board.tiles,
+          board.size,
+          variation % 8,
+        ),
       };
       for (const word of shuffledBoard.acceptedWords) {
         assert.equal(
           canTraceWord(shuffledBoard, word),
           true,
-          `${shuffledBoard.id} pattern ${pattern}: ${word} must be traceable`,
+          `${shuffledBoard.id} variation ${variation + 1}: ${word} must be traceable`,
         );
       }
     }

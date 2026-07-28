@@ -34,8 +34,30 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function choosePattern() {
-  return Math.floor(Math.random() * 7) + 1;
+const VARIATION_COUNT = 20;
+
+function createVariation(durationSeconds: number) {
+  const index = Math.floor(Math.random() * VARIATION_COUNT);
+  return {
+    index,
+    timeLimit: Math.max(60, durationSeconds - (index % 3) * 10),
+  };
+}
+
+function shuffleTargets<T>(targets: T[], variation: number) {
+  const shuffled = [...targets];
+  let seed = (variation + 1) * 1103515245;
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const nextIndex = seed % (index + 1);
+    [shuffled[index], shuffled[nextIndex]] = [
+      shuffled[nextIndex],
+      shuffled[index],
+    ];
+  }
+
+  return shuffled;
 }
 
 export function WordHuntGame({
@@ -46,8 +68,10 @@ export function WordHuntGame({
   onFindAnother,
 }: WordHuntGameProps) {
   const [status, setStatus] = useState<GameStatus>("ready");
-  const [pattern, setPattern] = useState(choosePattern);
-  const [timeRemaining, setTimeRemaining] = useState(box.durationSeconds);
+  const [variation, setVariation] = useState(() =>
+    createVariation(box.durationSeconds),
+  );
+  const [timeRemaining, setTimeRemaining] = useState(variation.timeLimit);
   const [path, setPath] = useState<number[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [score, setScore] = useState(0);
@@ -71,8 +95,12 @@ export function WordHuntGame({
     [box.targets],
   );
   const boardTiles = useMemo(
-    () => shuffleWordHuntPattern(box.tiles, box.size, pattern),
-    [box.size, box.tiles, pattern],
+    () => shuffleWordHuntPattern(box.tiles, box.size, variation.index % 8),
+    [box.size, box.tiles, variation.index],
+  );
+  const displayTargets = useMemo(
+    () => shuffleTargets(box.targets, variation.index),
+    [box.targets, variation.index],
   );
   const currentWord = pathToWord(boardTiles, path);
   const targetWordsFound = foundWords.filter((word) =>
@@ -285,13 +313,14 @@ export function WordHuntGame({
     foundWordsRef.current = [];
     scoreRef.current = 0;
     setStatus("ready");
-    setTimeRemaining(box.durationSeconds);
+    const nextVariation = createVariation(box.durationSeconds);
+    setVariation(nextVariation);
+    setTimeRemaining(nextVariation.timeLimit);
     setFoundWords([]);
     setScore(0);
     setResult(null);
     setFeedback("Swipe across neighboring tiles, or tap them one by one.");
     setCelebratedPath([]);
-    setPattern(choosePattern());
     updatePath([]);
   };
 
@@ -313,7 +342,7 @@ export function WordHuntGame({
           <span title="Words found">
             <Icon name="box" /> {foundWords.length}
           </span>
-          <span>Pattern shuffle</span>
+          <span>Variation {variation.index + 1}/{VARIATION_COUNT}</span>
         </div>
       </header>
 
@@ -415,7 +444,7 @@ export function WordHuntGame({
           </div>
 
           <div className="word-hunt-targets">
-            {box.targets.map((target) => {
+            {displayTargets.map((target) => {
               const found = foundWords.includes(target.word);
               return (
                 <article
@@ -442,8 +471,8 @@ export function WordHuntGame({
           <div className="neighbor-rule">
             <span aria-hidden="true">↗</span>
             <p>
-              Move up, down, sideways, or diagonally. Each tile can be used only
-              once in a word.
+              Move up, down, sideways, or diagonally. Patterns and clue order
+              change every round, and each tile can be used only once in a word.
             </p>
           </div>
           <p className="bonus-rule">

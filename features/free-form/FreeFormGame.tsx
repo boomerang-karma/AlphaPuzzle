@@ -34,8 +34,14 @@ function scoreForWord(word: string, timeRemaining: number) {
   return word.length * 65 + Math.max(0, word.length - 3) * 40 + Math.round(timeRemaining / 8);
 }
 
-function choosePattern() {
-  return Math.floor(Math.random() * 7) + 1;
+const VARIATION_COUNT = 20;
+
+function createVariation(durationSeconds: number) {
+  const index = Math.floor(Math.random() * VARIATION_COUNT);
+  return {
+    index,
+    timeLimit: Math.max(60, durationSeconds - (index % 3) * 10),
+  };
 }
 
 export function FreeFormGame({
@@ -46,8 +52,10 @@ export function FreeFormGame({
   onFindAnother,
 }: FreeFormGameProps) {
   const [status, setStatus] = useState<GameStatus>("ready");
-  const [pattern, setPattern] = useState(choosePattern);
-  const [timeRemaining, setTimeRemaining] = useState(board.durationSeconds);
+  const [variation, setVariation] = useState(() =>
+    createVariation(board.durationSeconds),
+  );
+  const [timeRemaining, setTimeRemaining] = useState(variation.timeLimit);
   const [path, setPath] = useState<number[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [score, setScore] = useState(0);
@@ -68,8 +76,8 @@ export function FreeFormGame({
     [board.acceptedWords],
   );
   const boardTiles = useMemo(
-    () => shuffleWordHuntPattern(board.tiles, board.size, pattern),
-    [board.size, board.tiles, pattern],
+    () => shuffleWordHuntPattern(board.tiles, board.size, variation.index % 8),
+    [board.size, board.tiles, variation.index],
   );
   const currentWord = pathToWord(boardTiles, path);
 
@@ -245,13 +253,14 @@ export function FreeFormGame({
     foundWordsRef.current = [];
     scoreRef.current = 0;
     setStatus("ready");
-    setTimeRemaining(board.durationSeconds);
+    const nextVariation = createVariation(board.durationSeconds);
+    setVariation(nextVariation);
+    setTimeRemaining(nextVariation.timeLimit);
     setFoundWords([]);
     setScore(0);
     setResult(null);
     setFeedback("Trace any three-letter word you can find.");
     setCelebratedPath([]);
-    setPattern(choosePattern());
     updatePath([]);
   };
 
@@ -267,7 +276,7 @@ export function FreeFormGame({
         </div>
         <div className="puzzle-mini-stats">
           <span title="Words found"><Icon name="book" /> {foundWords.length}</span>
-          <span>Pattern shuffle</span>
+          <span>Variation {variation.index + 1}/{VARIATION_COUNT}</span>
         </div>
       </header>
 
@@ -328,7 +337,7 @@ export function FreeFormGame({
           </div>
           <div className="free-form-rule-card">
             <b>Every word is your choice</b>
-            <p>Trace any word with 3 or more letters. Move sideways, up, down, or diagonally, without using a tile twice.</p>
+            <p>Trace any word with 3 or more letters. Every variation changes the pattern and pace; move sideways, up, down, or diagonally without using a tile twice.</p>
           </div>
           <div className="free-form-found-list" aria-live="polite">
             {foundWords.length ? foundWords.map((word) => <span key={word}>{word}</span>) : <p>Words you discover will collect here.</p>}
