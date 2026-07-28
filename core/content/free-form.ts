@@ -8,7 +8,7 @@ export const FREE_FORM_BOARDS: FreeFormBoard[] = [
     emoji: "🌼",
     description: "Make any word you can spot in a sunny garden.",
     size: 5,
-    durationSeconds: 90,
+    durationSeconds: 300,
     tiles: [
       "F", "L", "O", "W", "E",
       "D", "E", "E", "E", "R",
@@ -32,7 +32,7 @@ export const FREE_FORM_BOARDS: FreeFormBoard[] = [
     emoji: "⛅",
     description: "Build your own word list from a changing sky.",
     size: 5,
-    durationSeconds: 90,
+    durationSeconds: 300,
     tiles: [
       "C", "L", "O", "U", "D",
       "R", "A", "I", "N", "Y",

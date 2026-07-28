@@ -21,6 +21,12 @@ import {
   shuffleWordHuntPattern,
   WordPathHint,
 } from "@/core/services/word-hunt-engine";
+import {
+  awardWordWildsTime,
+  getWordWildsVariationTime,
+  WORD_WILDS_CORRECT_WORD_BONUS_SECONDS,
+  WORD_WILDS_MAX_SECONDS,
+} from "@/core/services/free-form-timing";
 import { Icon } from "@/shared/components/Icon";
 
 type GameStatus = "ready" | "playing" | "finished";
@@ -47,7 +53,7 @@ function createVariation(durationSeconds: number) {
   const index = Math.floor(Math.random() * VARIATION_COUNT);
   return {
     index,
-    timeLimit: Math.max(60, durationSeconds - (index % 3) * 10),
+    timeLimit: getWordWildsVariationTime(durationSeconds, index),
   };
 }
 
@@ -216,14 +222,21 @@ export function FreeFormGame({
       }
 
       const points = scoreForWord(word, timeRemaining);
+      const awardedSeconds = Math.max(
+        0,
+        Math.min(WORD_WILDS_CORRECT_WORD_BONUS_SECONDS, WORD_WILDS_MAX_SECONDS - timeRemaining),
+      );
       const nextWords = [...foundWordsRef.current, word];
       const nextScore = scoreRef.current + points;
       foundWordsRef.current = nextWords;
       scoreRef.current = nextScore;
       setFoundWords(nextWords);
       setScore(nextScore);
+      setTimeRemaining((current) => awardWordWildsTime(current));
       setCelebratedPath(submittedPath);
-      setFeedback(`${word}! +${points} points — keep exploring.`);
+      setFeedback(
+        `${word}! +${points} points${awardedSeconds ? ` and +${awardedSeconds} seconds` : ""} — keep exploring.`,
+      );
       updatePath([]);
       if (celebrationTimerRef.current) window.clearTimeout(celebrationTimerRef.current);
       celebrationTimerRef.current = window.setTimeout(
@@ -390,7 +403,7 @@ export function FreeFormGame({
           </div>
           <div className="free-form-rule-card">
             <b>Every word is your choice</b>
-            <p>Trace any word with 3 or more letters. Every variation changes the pattern and pace; move sideways, up, down, or diagonally without using a tile twice.</p>
+            <p>Trace any word with 3 or more letters. You can begin with up to 5:00, and each new word adds 5 seconds. Move sideways, up, down, or diagonally without using a tile twice.</p>
           </div>
           <p className="free-form-bank-count">
             Checking {KID_WORD_BANK_SIZE.toLocaleString()} short dictionary words

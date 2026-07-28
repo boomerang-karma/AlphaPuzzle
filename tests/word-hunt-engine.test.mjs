@@ -18,6 +18,11 @@ import {
   EXTENDED_WORD_BANK,
   COMMON_WORD_BANK,
 } from "../core/content/kid-word-bank.ts";
+import {
+  awardWordWildsTime,
+  getWordWildsVariationTime,
+  WORD_WILDS_MAX_SECONDS,
+} from "../core/services/free-form-timing.ts";
 
 const box = {
   id: "test-box",
@@ -201,6 +206,13 @@ test("the Word Wilds bank adds 4,500+ valid short entries", () => {
   for (const word of COMMON_WORD_BANK) {
     assert.match(word, /^[A-Z]{3,6}$/);
   }
+});
+
+test("Word Wilds can run for five minutes and awards time for every new word", () => {
+  assert.equal(getWordWildsVariationTime(300, 0), WORD_WILDS_MAX_SECONDS);
+  assert.equal(getWordWildsVariationTime(300, 2), 280);
+  assert.equal(awardWordWildsTime(120), 125);
+  assert.equal(awardWordWildsTime(WORD_WILDS_MAX_SECONDS), WORD_WILDS_MAX_SECONDS);
 });
 
 test("suggests up to ten missed words with traceable highlight paths", () => {
