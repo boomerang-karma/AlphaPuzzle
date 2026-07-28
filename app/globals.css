@@ -951,11 +951,16 @@ strong {
   gap: 17px;
 }
 
+.word-hunt-library-list {
+  display: grid;
+  gap: 17px;
+  margin-bottom: 22px;
+}
+
 .word-hunt-library-card {
   display: grid;
   grid-template-columns: 275px minmax(0, 1fr);
   min-height: 258px;
-  margin-bottom: 22px;
   overflow: hidden;
   border: 1px solid #d7cdfb;
   border-radius: 22px;

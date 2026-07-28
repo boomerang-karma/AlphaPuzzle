@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getDailyPuzzle, getPuzzleById, PUZZLES } from "@/core/content/puzzles";
-import { WORD_HUNT_BOXES } from "@/core/content/word-hunts";
+import {
+  getDailyWordHuntBox,
+  WORD_HUNT_BOXES,
+} from "@/core/content/word-hunts";
 import {
   AccessibilitySettings,
   LearnerProfile,
@@ -10,7 +13,7 @@ import {
   PuzzleAttempt,
   PuzzleResult,
 } from "@/core/domain/puzzle";
-import { WordHuntResult } from "@/core/domain/word-hunt";
+import { WordHuntBox, WordHuntResult } from "@/core/domain/word-hunt";
 import { getTodayKey } from "@/core/services/storage";
 import { Icon } from "@/shared/components/Icon";
 import { CompletionModal } from "@/features/rewards/CompletionModal";
@@ -38,6 +41,9 @@ export function AppShell() {
   const [activePuzzle, setActivePuzzle] = useState<Puzzle>(() => getDailyPuzzle());
   const [inPuzzle, setInPuzzle] = useState(false);
   const [inWordHunt, setInWordHunt] = useState(false);
+  const [activeWordHuntBox, setActiveWordHuntBox] = useState<WordHuntBox>(
+    () => getDailyWordHuntBox(),
+  );
   const [completion, setCompletion] = useState<PuzzleResult | null>(null);
 
   const dailyPuzzle = useMemo(() => getDailyPuzzle(), []);
@@ -56,6 +62,11 @@ export function AppShell() {
   const startPuzzle = (puzzle: Puzzle) => {
     setActivePuzzle(puzzle);
     setInPuzzle(true);
+  };
+
+  const startWordHunt = (box: WordHuntBox = getDailyWordHuntBox()) => {
+    setActiveWordHuntBox(box);
+    setInWordHunt(true);
   };
 
   const updateAttempt = (puzzleId: string, attempt: PuzzleAttempt) => {
@@ -255,7 +266,7 @@ export function AppShell() {
     return (
       <div className={appClasses}>
         <WordHuntGame
-          box={WORD_HUNT_BOXES[0]}
+          box={activeWordHuntBox}
           reducedMotion={state.settings.reducedMotion}
           onBack={() => setInWordHunt(false)}
           onComplete={completeWordHunt}
@@ -359,7 +370,8 @@ export function AppShell() {
               dailyPuzzle.id,
             )}
             onStartDaily={() => startPuzzle(dailyPuzzle)}
-            onStartWordHunt={() => setInWordHunt(true)}
+            wordHuntBox={activeWordHuntBox}
+            onStartWordHunt={() => startWordHunt()}
             onExplore={() => setView("explore")}
           />
         ) : null}
@@ -368,8 +380,8 @@ export function AppShell() {
             puzzles={PUZZLES}
             progress={state.progress}
             onPlay={startPuzzle}
-            wordHuntBox={WORD_HUNT_BOXES[0]}
-            onPlayWordHunt={() => setInWordHunt(true)}
+            wordHuntBoxes={WORD_HUNT_BOXES}
+            onPlayWordHunt={startWordHunt}
           />
         ) : null}
         {view === "progress" ? (

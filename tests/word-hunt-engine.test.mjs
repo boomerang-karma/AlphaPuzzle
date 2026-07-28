@@ -97,26 +97,30 @@ test("awards three stars only when every target is found", () => {
 });
 
 test("every curated target can be traced through the shipped board", () => {
-  const shippedBox = WORD_HUNT_BOXES[0];
+  for (const shippedBox of WORD_HUNT_BOXES) {
+    const canTrace = (word) => {
+      const search = (tileIndex, offset, used) => {
+        if (shippedBox.tiles[tileIndex] !== word[offset]) return false;
+        if (offset === word.length - 1) return true;
 
-  const canTrace = (word) => {
-    const search = (tileIndex, offset, used) => {
-      if (shippedBox.tiles[tileIndex] !== word[offset]) return false;
-      if (offset === word.length - 1) return true;
+        const nextUsed = new Set(used).add(tileIndex);
+        return shippedBox.tiles.some(
+          (_, nextIndex) =>
+            !nextUsed.has(nextIndex) &&
+            isNeighbor(tileIndex, nextIndex, shippedBox.size) &&
+            search(nextIndex, offset + 1, nextUsed),
+        );
+      };
 
-      const nextUsed = new Set(used).add(tileIndex);
-      return shippedBox.tiles.some(
-        (_, nextIndex) =>
-          !nextUsed.has(nextIndex) &&
-          isNeighbor(tileIndex, nextIndex, shippedBox.size) &&
-          search(nextIndex, offset + 1, nextUsed),
-      );
+      return shippedBox.tiles.some((_, index) => search(index, 0, new Set()));
     };
 
-    return shippedBox.tiles.some((_, index) => search(index, 0, new Set()));
-  };
-
-  for (const target of shippedBox.targets) {
-    assert.equal(canTrace(target.word), true, `${target.word} must be traceable`);
+    for (const target of shippedBox.targets) {
+      assert.equal(
+        canTrace(target.word),
+        true,
+        `${shippedBox.id}: ${target.word} must be traceable`,
+      );
+    }
   }
 });

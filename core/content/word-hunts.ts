@@ -94,7 +94,142 @@ export const WORD_HUNT_BOXES: WordHuntBox[] = [
       "TREE",
     ],
   },
+  {
+    id: "ocean-puzzle-box",
+    title: "Ocean Puzzle Box",
+    theme: "Ocean",
+    emoji: "🌊",
+    description:
+      "Dive through a fast letter current to find waves, shells, and sea explorers.",
+    size: 5,
+    durationSeconds: 90,
+    tiles: [
+      "W",
+      "A",
+      "V",
+      "E",
+      "S",
+      "E",
+      "C",
+      "O",
+      "R",
+      "H",
+      "D",
+      "E",
+      "L",
+      "A",
+      "A",
+      "I",
+      "H",
+      "L",
+      "L",
+      "R",
+      "T",
+      "S",
+      "F",
+      "N",
+      "K",
+    ],
+    targets: [
+      {
+        word: "WAVE",
+        clue: "A moving ridge of ocean water",
+        definition: "Water that rises, curls, and travels across the surface.",
+      },
+      {
+        word: "SHARK",
+        clue: "A fish with rows of replaceable teeth",
+        definition: "A strong ocean fish with a skeleton made of cartilage.",
+      },
+      {
+        word: "TIDE",
+        clue: "The ocean's regular rise and fall",
+        definition: "A change in sea level caused mainly by the Moon's pull.",
+      },
+      {
+        word: "CORAL",
+        clue: "A colorful underwater home",
+        definition: "A living reef-building animal that shelters sea life.",
+      },
+      {
+        word: "SHELL",
+        clue: "A hard ocean home that protects a soft animal",
+        definition: "A tough outer covering made by some sea animals.",
+      },
+    ],
+    bonusWords: ["SEA", "OAR", "EEL", "FIN", "FISH", "SAND"],
+  },
+  {
+    id: "space-puzzle-box",
+    title: "Space Puzzle Box",
+    theme: "Space",
+    emoji: "🚀",
+    description:
+      "Launch a letter trail through stars, planets, and one speedy bonus word.",
+    size: 5,
+    durationSeconds: 90,
+    tiles: [
+      "S",
+      "T",
+      "A",
+      "R",
+      "M",
+      "S",
+      "C",
+      "O",
+      "M",
+      "O",
+      "R",
+      "T",
+      "H",
+      "E",
+      "O",
+      "A",
+      "A",
+      "H",
+      "T",
+      "N",
+      "M",
+      "E",
+      "S",
+      "U",
+      "N",
+    ],
+    targets: [
+      {
+        word: "STAR",
+        clue: "A glowing ball of hot gas",
+        definition: "A huge object in space that makes its own light.",
+      },
+      {
+        word: "MOON",
+        clue: "Earth's bright neighbor",
+        definition: "A natural object that travels around a planet.",
+      },
+      {
+        word: "MARS",
+        clue: "The Red Planet",
+        definition: "The fourth planet from the Sun.",
+      },
+      {
+        word: "COMET",
+        clue: "An icy traveler with a bright tail",
+        definition: "A ball of ice and dust that travels around the Sun.",
+      },
+      {
+        word: "EARTH",
+        clue: "The blue planet we call home",
+        definition: "The planet with liquid water and life as we know it.",
+      },
+    ],
+    bonusWords: ["SUN", "MOON", "ORBIT", "STAR", "LUNAR"],
+  },
 ];
 
 export const getWordHuntBox = (id: string) =>
   WORD_HUNT_BOXES.find((box) => box.id === id) ?? WORD_HUNT_BOXES[0];
+
+export function getDailyWordHuntBox(date = new Date()) {
+  const seed = Number(date.toISOString().slice(0, 10).replaceAll("-", ""));
+  return WORD_HUNT_BOXES[seed % WORD_HUNT_BOXES.length];
+}

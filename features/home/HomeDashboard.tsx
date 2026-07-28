@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { LearnerProgress, Puzzle } from "@/core/domain/puzzle";
+import { WordHuntBox } from "@/core/domain/word-hunt";
 import { Icon } from "@/shared/components/Icon";
 
 interface HomeDashboardProps {
@@ -9,6 +10,7 @@ interface HomeDashboardProps {
   dailyPuzzle: Puzzle;
   dailyCompleted: boolean;
   onStartDaily: () => void;
+  wordHuntBox: WordHuntBox;
   onStartWordHunt: () => void;
   onExplore: () => void;
 }
@@ -20,6 +22,7 @@ export function HomeDashboard({
   dailyPuzzle,
   dailyCompleted,
   onStartDaily,
+  wordHuntBox,
   onStartWordHunt,
   onExplore,
 }: HomeDashboardProps) {
@@ -117,10 +120,9 @@ export function HomeDashboard({
         <div className="puzzle-box-banner-copy">
           <span className="new-mode-pill">New game mode</span>
           <span className="eyebrow">Fast fingers · growing vocabulary</span>
-          <h2>Open the Puzzle Box</h2>
+          <h2>{wordHuntBox.title}</h2>
           <p>
-            Swipe through neighboring letters to find hidden nature words
-            before the timer runs out.
+            {wordHuntBox.description} Find them before the timer runs out.
           </p>
           <button
             type="button"
@@ -135,7 +137,7 @@ export function HomeDashboard({
             <Icon name="clock" /> 1:30
           </span>
           <span className="banner-grid">
-            {["F", "O", "X", "S", "T", "A", "R", "M", "E"].map(
+            {wordHuntBox.tiles.slice(0, 9).map(
               (letter, index) => (
                 <i className={index < 3 ? "is-lit" : ""} key={`${letter}-${index}`}>
                   {letter}

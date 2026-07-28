@@ -7,20 +7,17 @@ interface ExploreLibraryProps {
   puzzles: Puzzle[];
   progress: LearnerProgress;
   onPlay: (puzzle: Puzzle) => void;
-  wordHuntBox: WordHuntBox;
-  onPlayWordHunt: () => void;
+  wordHuntBoxes: WordHuntBox[];
+  onPlayWordHunt: (box: WordHuntBox) => void;
 }
 
 export function ExploreLibrary({
   puzzles,
   progress,
   onPlay,
-  wordHuntBox,
+  wordHuntBoxes,
   onPlayWordHunt,
 }: ExploreLibraryProps) {
-  const wordHuntCompleted =
-    progress.wordHunt.completedBoxIds.includes(wordHuntBox.id);
-
   return (
     <section className="content-page">
       <div className="page-heading">
@@ -33,49 +30,66 @@ export function ExploreLibrary({
           </p>
         </div>
         <div className="library-count">
-          <strong>{puzzles.length + 1}</strong>
+          <strong>{puzzles.length + wordHuntBoxes.length}</strong>
           <span>learning games</span>
         </div>
       </div>
 
-      <article className="word-hunt-library-card">
-        <div className="word-hunt-library-visual" aria-hidden="true">
-          <span className="library-timer">
-            <Icon name="clock" /> 1:30
-          </span>
-          <span className="library-letter-grid">
-            {wordHuntBox.tiles.map((letter, index) => (
-              <i className={index < 3 ? "is-selected" : ""} key={`${letter}-${index}`}>
-                {letter}
-              </i>
-            ))}
-          </span>
-        </div>
-        <div className="library-card-content">
-          <div className="library-meta">
-            <span>Swipe game</span>
-            <span>Ages 6–12</span>
-            {wordHuntCompleted ? (
-              <span className="complete-pill">✓ Opened</span>
-            ) : null}
-          </div>
-          <span className="word-hunt-new-label">New mode</span>
-          <h2>{wordHuntBox.title}</h2>
-          <p>{wordHuntBox.description}</p>
-          <div className="library-footer">
-            <span>
-              {wordHuntBox.targets.length} targets · Neighbor letters only
-            </span>
-            <button
-              type="button"
-              className="small-primary-button"
-              onClick={onPlayWordHunt}
-            >
-              Open the box <Icon name="forward" />
-            </button>
-          </div>
-        </div>
-      </article>
+      <div className="word-hunt-library-list">
+        {wordHuntBoxes.map((wordHuntBox) => {
+          const wordHuntCompleted =
+            progress.wordHunt.completedBoxIds.includes(wordHuntBox.id);
+
+          return (
+            <article className="word-hunt-library-card" key={wordHuntBox.id}>
+              <div className="word-hunt-library-visual" aria-hidden="true">
+                <span className="library-timer">
+                  <Icon name="clock" />{" "}
+                  {Math.floor(wordHuntBox.durationSeconds / 60)}:
+                  {String(wordHuntBox.durationSeconds % 60).padStart(2, "0")}
+                </span>
+                <span className="library-letter-grid">
+                  {wordHuntBox.tiles.map((letter, index) => (
+                    <i
+                      className={index < 3 ? "is-selected" : ""}
+                      key={`${wordHuntBox.id}-${letter}-${index}`}
+                    >
+                      {letter}
+                    </i>
+                  ))}
+                </span>
+              </div>
+              <div className="library-card-content">
+                <div className="library-meta">
+                  <span>
+                    {wordHuntBox.emoji} {wordHuntBox.theme}
+                  </span>
+                  <span>Swipe game</span>
+                  {wordHuntCompleted ? (
+                    <span className="complete-pill">✓ Opened</span>
+                  ) : null}
+                </div>
+                <span className="word-hunt-new-label">New mode</span>
+                <h2>{wordHuntBox.title}</h2>
+                <p>{wordHuntBox.description}</p>
+                <div className="library-footer">
+                  <span>
+                    {wordHuntBox.targets.length} targets · Side or diagonal
+                    neighbors
+                  </span>
+                  <button
+                    type="button"
+                    className="small-primary-button"
+                    onClick={() => onPlayWordHunt(wordHuntBox)}
+                  >
+                    Open the box <Icon name="forward" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
 
       <div className="puzzle-library">
         {puzzles.map((puzzle, index) => {
