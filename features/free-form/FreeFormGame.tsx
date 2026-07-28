@@ -12,6 +12,7 @@ import type { FreeFormBoard, FreeFormResult } from "@/core/domain/free-form";
 import {
   KID_WORD_BANK,
   KID_WORD_BANK_SIZE,
+  KID_FRIENDLY_WORD_BANK,
 } from "@/core/content/kid-word-bank";
 import {
   canAddTile,
@@ -125,7 +126,7 @@ export function FreeFormGame({
       const nextHints = findMissedWordHints({
         tiles: boardTiles,
         size: board.size,
-        wordBank: KID_WORD_BANK,
+        wordBank: KID_FRIENDLY_WORD_BANK,
         foundWords: finalWords,
         priorityWords: [
           ...board.featuredWords.map((item) => item.word),
@@ -392,7 +393,7 @@ export function FreeFormGame({
             <p>Trace any word with 3 or more letters. Every variation changes the pattern and pace; move sideways, up, down, or diagonally without using a tile twice.</p>
           </div>
           <p className="free-form-bank-count">
-            Checking {KID_WORD_BANK_SIZE.toLocaleString()} kid-friendly words
+            Checking {KID_WORD_BANK_SIZE.toLocaleString()} short dictionary words
           </p>
           <div className="free-form-found-list" aria-live="polite">
             {foundWords.length ? foundWords.map((word) => <span key={word}>{word}</span>) : <p>Words you discover will collect here.</p>}

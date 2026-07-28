@@ -15,6 +15,7 @@ import { FREE_FORM_BOARDS } from "../core/content/free-form.ts";
 import {
   KID_WORD_BANK,
   KID_WORD_BANK_SIZE,
+  EXTENDED_WORD_BANK,
 } from "../core/content/kid-word-bank.ts";
 
 const box = {
@@ -189,8 +190,12 @@ test("all 20 free-form variations keep words traceable", () => {
   }
 });
 
-test("the Word Wilds bank has at least 1,000 kid-friendly entries", () => {
-  assert.ok(KID_WORD_BANK_SIZE >= 1000);
+test("the Word Wilds bank adds 1,500+ valid short entries", () => {
+  assert.ok(KID_WORD_BANK_SIZE >= 2990);
+  assert.ok(EXTENDED_WORD_BANK.length >= 1500);
+  for (const word of EXTENDED_WORD_BANK) {
+    assert.match(word, /^[A-Z]{3,6}$/);
+  }
 });
 
 test("suggests up to ten missed words with traceable highlight paths", () => {
