@@ -1,0 +1,18 @@
+{
+  "name": "Word Trails",
+  "short_name": "Word Trails",
+  "description": "A kinder crossword for curious kids.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf7ef",
+  "theme_color": "#fbf7ef",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

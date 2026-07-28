@@ -1,0 +1,10 @@
+{
+  "configurations": {
+    "word-trails": {
+      "appLocation": ".",
+      "outputLocation": "out",
+      "appBuildCommand": "npm run build:azure",
+      "apiLocation": ""
+    }
+  }
+}
