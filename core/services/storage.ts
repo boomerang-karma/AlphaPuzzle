@@ -22,6 +22,12 @@ export const defaultAppState: PersistedAppState = {
       completedBoxIds: [],
       results: [],
     },
+    freeForm: {
+      totalWordsFound: 0,
+      bestScore: 0,
+      completedBoardIds: [],
+      results: [],
+    },
   },
   settings: {
     largeText: false,
@@ -55,6 +61,10 @@ export function loadAppState(): PersistedAppState {
         wordHunt: {
           ...defaultAppState.progress.wordHunt,
           ...parsed.progress?.wordHunt,
+        },
+        freeForm: {
+          ...defaultAppState.progress.freeForm,
+          ...parsed.progress?.freeForm,
         },
       },
       settings: { ...defaultAppState.settings, ...parsed.settings },

@@ -79,6 +79,14 @@ export function ProgressDashboard({
             Best {progress.wordHunt.bestScore.toLocaleString()}
           </small>
         </article>
+        <article className="stat-card teal">
+          <span className="stat-icon">✦</span>
+          <div>
+            <strong>{progress.freeForm.totalWordsFound}</strong>
+            <span>Word Wilds finds</span>
+          </div>
+          <small>Best {progress.freeForm.bestScore.toLocaleString()}</small>
+        </article>
       </div>
 
       <div className="progress-layout">

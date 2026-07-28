@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { LearnerProgress, Puzzle } from "@/core/domain/puzzle";
 import { WordHuntBox } from "@/core/domain/word-hunt";
+import { FreeFormBoard } from "@/core/domain/free-form";
 import { Icon } from "@/shared/components/Icon";
 
 interface ExploreLibraryProps {
@@ -9,6 +10,8 @@ interface ExploreLibraryProps {
   onPlay: (puzzle: Puzzle) => void;
   wordHuntBoxes: WordHuntBox[];
   onPlayWordHunt: (box: WordHuntBox) => void;
+  freeFormBoards: FreeFormBoard[];
+  onPlayFreeForm: (board: FreeFormBoard) => void;
 }
 
 export function ExploreLibrary({
@@ -17,6 +20,8 @@ export function ExploreLibrary({
   onPlay,
   wordHuntBoxes,
   onPlayWordHunt,
+  freeFormBoards,
+  onPlayFreeForm,
 }: ExploreLibraryProps) {
   return (
     <section className="content-page">
@@ -30,11 +35,54 @@ export function ExploreLibrary({
           </p>
         </div>
         <div className="library-count">
-          <strong>{puzzles.length + wordHuntBoxes.length}</strong>
+          <strong>{puzzles.length + wordHuntBoxes.length + freeFormBoards.length}</strong>
           <span>learning games</span>
         </div>
       </div>
 
+      <div className="library-section-title">
+        <div>
+          <span className="eyebrow">Open-ended play</span>
+          <h2>Word Wilds</h2>
+        </div>
+        <p>Find any word your eyes can trace.</p>
+      </div>
+      <div className="free-form-library-list">
+        {freeFormBoards.map((board) => {
+          const completed = progress.freeForm.completedBoardIds.includes(board.id);
+          return (
+            <article className="free-form-library-card" key={board.id}>
+              <div className="free-form-library-visual" aria-hidden="true">
+                <span>{board.emoji}</span>
+                <i>ANY<br />WORD</i>
+              </div>
+              <div className="library-card-content">
+                <div className="library-meta">
+                  <span>{board.theme}</span>
+                  <span>Free play</span>
+                  {completed ? <span className="complete-pill">✓ Explored</span> : null}
+                </div>
+                <span className="word-hunt-new-label">New mode</span>
+                <h2>{board.title}</h2>
+                <p>{board.description}</p>
+                <div className="library-footer">
+                  <span>3+ letters · Side or diagonal neighbors</span>
+                  <button type="button" className="small-primary-button" onClick={() => onPlayFreeForm(board)}>
+                    Explore wilds <Icon name="forward" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="library-section-title compact">
+        <div>
+          <span className="eyebrow">Timed challenge</span>
+          <h2>Puzzle Boxes</h2>
+        </div>
+      </div>
       <div className="word-hunt-library-list">
         {wordHuntBoxes.map((wordHuntBox) => {
           const wordHuntCompleted =
@@ -91,6 +139,12 @@ export function ExploreLibrary({
         })}
       </div>
 
+      <div className="library-section-title compact">
+        <div>
+          <span className="eyebrow">Crossword trails</span>
+          <h2>Clue adventures</h2>
+        </div>
+      </div>
       <div className="puzzle-library">
         {puzzles.map((puzzle, index) => {
           const completed = progress.completedPuzzleIds.includes(puzzle.id);

@@ -1,4 +1,5 @@
 import type { WordHuntProgress } from "@/core/domain/word-hunt";
+import type { FreeFormProgress } from "@/core/domain/free-form";
 
 export type Direction = "across" | "down";
 
@@ -88,6 +89,7 @@ export interface LearnerProgress {
   results: PuzzleResult[];
   badges: string[];
   wordHunt: WordHuntProgress;
+  freeForm: FreeFormProgress;
 }
 
 export interface PersistedAppState {

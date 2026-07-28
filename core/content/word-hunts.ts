@@ -224,6 +224,56 @@ export const WORD_HUNT_BOXES: WordHuntBox[] = [
     ],
     bonusWords: ["SUN", "MOON", "ORBIT", "STAR", "LUNAR"],
   },
+  {
+    id: "forest-puzzle-box",
+    title: "Forest Puzzle Box",
+    theme: "Forest",
+    emoji: "🦉",
+    description:
+      "Follow a winding woodland trail through animals and hidden forest words.",
+    size: 5,
+    durationSeconds: 90,
+    tiles: [
+      "B", "E", "A", "R", "T",
+      "I", "R", "D", "A", "T",
+      "R", "A", "B", "B", "I",
+      "D", "E", "E", "R", "O",
+      "F", "O", "X", "E", "X",
+    ],
+    targets: [
+      { word: "BEAR", clue: "A powerful forest mammal", definition: "A large furry animal with strong paws." },
+      { word: "BIRD", clue: "An animal with wings and feathers", definition: "A warm-blooded animal that lays eggs and has feathers." },
+      { word: "RABBIT", clue: "A hopping animal with long ears", definition: "A small mammal known for quick hops and soft fur." },
+      { word: "DEER", clue: "A gentle animal that may have antlers", definition: "A quick hoofed mammal that eats plants." },
+      { word: "FOX", clue: "A clever animal with a bushy tail", definition: "A small wild animal related to dogs." },
+    ],
+    bonusWords: ["BEE", "EAR", "EAT", "FAR", "FOE", "OAR", "TREE"],
+  },
+  {
+    id: "weather-puzzle-box",
+    title: "Weather Puzzle Box",
+    theme: "Weather",
+    emoji: "🌦️",
+    description:
+      "Chase a changing sky and find weather words before the clouds roll in.",
+    size: 5,
+    durationSeconds: 90,
+    tiles: [
+      "R", "A", "I", "N", "S",
+      "C", "L", "O", "U", "D",
+      "S", "N", "O", "W", "T",
+      "W", "I", "N", "D", "O",
+      "S", "T", "O", "R", "M",
+    ],
+    targets: [
+      { word: "RAIN", clue: "Water drops falling from clouds", definition: "Water that falls from the sky in drops." },
+      { word: "CLOUD", clue: "A soft-looking shape in the sky", definition: "A group of tiny water drops or ice crystals in the air." },
+      { word: "SNOW", clue: "Frozen flakes that fall in winter", definition: "Soft white ice crystals that fall from clouds." },
+      { word: "WIND", clue: "Moving air", definition: "Air that moves from one place to another." },
+      { word: "STORM", clue: "Wild weather with rain or thunder", definition: "A time of strong wind, rain, thunder, or snow." },
+    ],
+    bonusWords: ["AIR", "DAY", "ROW", "SAND", "SNOWS"],
+  },
 ];
 
 export const getWordHuntBox = (id: string) =>

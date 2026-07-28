@@ -12,6 +12,7 @@ interface HomeDashboardProps {
   onStartDaily: () => void;
   wordHuntBox: WordHuntBox;
   onStartWordHunt: () => void;
+  onStartFreeForm: () => void;
   onExplore: () => void;
 }
 
@@ -24,6 +25,7 @@ export function HomeDashboard({
   onStartDaily,
   wordHuntBox,
   onStartWordHunt,
+  onStartFreeForm,
   onExplore,
 }: HomeDashboardProps) {
   const firstName = name.trim().split(" ")[0] || "Explorer";
@@ -180,6 +182,14 @@ export function HomeDashboard({
           <span>
             <b>Cosmic clues</b>
             <small>Space missions</small>
+          </span>
+          <Icon name="forward" />
+        </button>
+        <button type="button" className="path-card free-play" onClick={onStartFreeForm}>
+          <span className="path-icon">✦</span>
+          <span>
+            <b>Word Wilds</b>
+            <small>Make any word you find</small>
           </span>
           <Icon name="forward" />
         </button>

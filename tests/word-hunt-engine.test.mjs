@@ -9,6 +9,7 @@ import {
   pathToWord,
 } from "../core/services/word-hunt-engine.ts";
 import { WORD_HUNT_BOXES } from "../core/content/word-hunts.ts";
+import { FREE_FORM_BOARDS } from "../core/content/free-form.ts";
 
 const box = {
   id: "test-box",
@@ -96,30 +97,43 @@ test("awards three stars only when every target is found", () => {
   assert.equal(partial.targetWordsFound, 1);
 });
 
+function canTraceWord(board, word) {
+  const normalized = word.toUpperCase();
+  const search = (tileIndex, offset, used) => {
+    if (board.tiles[tileIndex] !== normalized[offset]) return false;
+    if (offset === normalized.length - 1) return true;
+
+    const nextUsed = new Set(used).add(tileIndex);
+    return board.tiles.some(
+      (_, nextIndex) =>
+        !nextUsed.has(nextIndex) &&
+        isNeighbor(tileIndex, nextIndex, board.size) &&
+        search(nextIndex, offset + 1, nextUsed),
+    );
+  };
+
+  return board.tiles.some((_, index) => search(index, 0, new Set()));
+}
+
 test("every curated target can be traced through the shipped board", () => {
   for (const shippedBox of WORD_HUNT_BOXES) {
-    const canTrace = (word) => {
-      const search = (tileIndex, offset, used) => {
-        if (shippedBox.tiles[tileIndex] !== word[offset]) return false;
-        if (offset === word.length - 1) return true;
-
-        const nextUsed = new Set(used).add(tileIndex);
-        return shippedBox.tiles.some(
-          (_, nextIndex) =>
-            !nextUsed.has(nextIndex) &&
-            isNeighbor(tileIndex, nextIndex, shippedBox.size) &&
-            search(nextIndex, offset + 1, nextUsed),
-        );
-      };
-
-      return shippedBox.tiles.some((_, index) => search(index, 0, new Set()));
-    };
-
     for (const target of shippedBox.targets) {
       assert.equal(
-        canTrace(target.word),
+        canTraceWord(shippedBox, target.word),
         true,
         `${shippedBox.id}: ${target.word} must be traceable`,
+      );
+    }
+  }
+});
+
+test("every free-form word can be traced through its board", () => {
+  for (const board of FREE_FORM_BOARDS) {
+    for (const word of board.acceptedWords) {
+      assert.equal(
+        canTraceWord(board, word),
+        true,
+        `${board.id}: ${word} must be traceable`,
       );
     }
   }

@@ -1,4 +1,4 @@
-import { Puzzle } from "@/core/domain/puzzle";
+import type { Puzzle } from "@/core/domain/puzzle";
 
 export const PUZZLES: Puzzle[] = [
   {
@@ -239,6 +239,66 @@ export const PUZZLES: Puzzle[] = [
         row: 3,
         col: 6,
       },
+    ],
+  },
+  {
+    id: "forest-friends",
+    title: "Forest Friends",
+    theme: "Animals",
+    emoji: "🦉",
+    description: "Follow woodland clues through a cozy forest crossword.",
+    difficulty: "Explorer",
+    ageBand: "7-9",
+    accent: "#5ba56c",
+    rows: 10,
+    cols: 9,
+    entries: [
+      { id: "forest-bear", number: 1, answer: "BEAR", clue: "A big forest mammal with strong paws", definition: "A large furry animal that can live in the woods.", funFact: "Bears can smell food from very far away.", direction: "across", row: 2, col: 2 },
+      { id: "forest-bird", number: 2, answer: "BIRD", clue: "An animal with feathers and wings", definition: "A warm-blooded animal that lays eggs and has feathers.", funFact: "Some birds can sleep with one eye open.", direction: "down", row: 2, col: 2 },
+      { id: "forest-rabbit", number: 3, answer: "RABBIT", clue: "A long-eared animal that hops", definition: "A small mammal known for quick hops and soft fur.", funFact: "Rabbits can turn their ears toward different sounds.", direction: "down", row: 2, col: 5 },
+      { id: "forest-otter", number: 4, answer: "OTTER", clue: "A playful river swimmer", definition: "A furry mammal that swims and often lives near water.", funFact: "Otters use rocks to crack open shellfish.", direction: "across", row: 6, col: 0 },
+      { id: "forest-fox", number: 5, answer: "FOX", clue: "A clever animal with a bushy tail", definition: "A small wild animal related to dogs.", funFact: "A fox uses its tail like a warm blanket.", direction: "down", row: 5, col: 6 },
+      { id: "forest-paws", number: 6, answer: "PAWS", clue: "Animal feet with soft pads", definition: "The feet of animals such as cats, dogs, and bears.", funFact: "Paw pads help animals move quietly.", direction: "across", row: 8, col: 3 },
+    ],
+  },
+  {
+    id: "coral-coast",
+    title: "Coral Coast",
+    theme: "Ocean",
+    emoji: "🐠",
+    description: "Meet bright reef creatures and ocean explorers.",
+    difficulty: "Explorer",
+    ageBand: "8-10",
+    accent: "#2eaaa8",
+    rows: 11,
+    cols: 9,
+    entries: [
+      { id: "coast-coral", number: 1, answer: "CORAL", clue: "A reef builder that can be many colors", definition: "A tiny sea animal that forms hard reef homes.", funFact: "Coral animals are called polyps.", direction: "across", row: 2, col: 2 },
+      { id: "coast-crab", number: 2, answer: "CRAB", clue: "A sideways-walking animal with claws", definition: "A sea animal with a hard outer shell and pincers.", funFact: "Crabs have blue blood.", direction: "down", row: 2, col: 2 },
+      { id: "coast-octopus", number: 3, answer: "OCTOPUS", clue: "A sea animal with eight arms", definition: "A clever ocean animal with a soft body and eight arms.", funFact: "An octopus has three hearts.", direction: "down", row: 2, col: 3 },
+      { id: "coast-dolphin", number: 4, answer: "DOLPHIN", clue: "A smart jumping sea mammal", definition: "A friendly-looking marine mammal that breathes air.", funFact: "Dolphins use clicks to explore their surroundings.", direction: "across", row: 9, col: 1 },
+      { id: "coast-tide", number: 5, answer: "TIDE", clue: "The ocean's regular rise and fall", definition: "A change in sea level caused mainly by the Moon's pull.", funFact: "There are usually two high tides each day.", direction: "across", row: 5, col: 5 },
+      { id: "coast-fish", number: 6, answer: "FISH", clue: "A swimming animal with gills", definition: "An animal that lives in water and breathes through gills.", funFact: "Some fish can change color to hide.", direction: "down", row: 3, col: 0 },
+    ],
+  },
+  {
+    id: "moon-base",
+    title: "Moon Base",
+    theme: "Space",
+    emoji: "🌙",
+    description: "Solve cosmic clues from a busy base beyond Earth.",
+    difficulty: "Trailblazer",
+    ageBand: "9-12",
+    accent: "#7265c7",
+    rows: 11,
+    cols: 9,
+    entries: [
+      { id: "base-orbit", number: 1, answer: "ORBIT", clue: "The path an object follows around another object", definition: "A curved path around a planet, moon, or star.", funFact: "The Moon orbits Earth about once a month.", direction: "across", row: 2, col: 2 },
+      { id: "base-oxygen", number: 2, answer: "OXYGEN", clue: "A gas people need to breathe", definition: "A gas in the air that helps living things release energy.", funFact: "Astronauts carry oxygen into space.", direction: "down", row: 2, col: 2 },
+      { id: "base-rover", number: 3, answer: "ROVER", clue: "A robot that explores another world", definition: "A vehicle designed to travel across the surface of a planet.", funFact: "Mars rovers send photos back to Earth.", direction: "down", row: 3, col: 6 },
+      { id: "base-moon", number: 4, answer: "MOON", clue: "Earth's natural neighbor", definition: "A natural object that travels around a planet.", funFact: "The Moon has no air to carry sound.", direction: "across", row: 8, col: 1 },
+      { id: "base-comet", number: 5, answer: "COMET", clue: "An icy traveler with a bright tail", definition: "A ball of ice and dust that travels around the Sun.", funFact: "A comet's tail points away from the Sun.", direction: "across", row: 9, col: 2 },
+      { id: "base-star", number: 6, answer: "STAR", clue: "A glowing ball of hot gas", definition: "A huge object in space that makes its own light.", funFact: "The Sun is our closest star.", direction: "down", row: 6, col: 8 },
     ],
   },
 ];

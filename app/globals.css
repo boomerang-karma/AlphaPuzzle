@@ -833,7 +833,7 @@ strong {
 
 .path-cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 13px;
 }
 
@@ -868,6 +868,11 @@ strong {
 .path-card.space {
   background: #efedff;
   border-color: #dfdcfb;
+}
+
+.path-card.free-play {
+  background: #e5f8f4;
+  border-color: #c7eee6;
 }
 
 .path-icon {
@@ -949,6 +954,81 @@ strong {
 .puzzle-library {
   display: grid;
   gap: 17px;
+}
+
+.library-section-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 30px 0 14px;
+}
+
+.library-section-title:first-of-type {
+  margin-top: 0;
+}
+
+.library-section-title.compact {
+  margin-top: 28px;
+}
+
+.library-section-title h2 {
+  margin-top: 3px;
+  font-size: 23px;
+  letter-spacing: -0.045em;
+}
+
+.library-section-title > p {
+  max-width: 260px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.free-form-library-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.free-form-library-card {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  min-height: 205px;
+  overflow: hidden;
+  border: 1px solid #bfe5dd;
+  border-radius: 22px;
+  background: #fffdf9;
+  box-shadow: 0 12px 28px rgba(15, 128, 121, 0.08);
+}
+
+.free-form-library-visual {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  background:
+    radial-gradient(circle at 45% 15%, rgba(255, 255, 255, 0.22), transparent 7rem),
+    linear-gradient(155deg, #16a890, #0c7f86 56%, #286bd3);
+  color: #fff;
+}
+
+.free-form-library-visual > span {
+  font-size: 40px;
+}
+
+.free-form-library-visual i {
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(5, 65, 78, 0.36);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  text-align: center;
 }
 
 .word-hunt-library-list {
@@ -1900,6 +1980,106 @@ strong {
   bottom: -305px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 50%;
+}
+
+.free-form-board-card {
+  background:
+    radial-gradient(circle at 18% 3%, rgba(255, 255, 255, 0.22), transparent 13rem),
+    linear-gradient(155deg, #0a8f83 0%, #08767b 52%, #1763be 100%);
+  box-shadow: 0 24px 54px rgba(8, 112, 113, 0.23);
+}
+
+.free-form-guide {
+  display: flex;
+  flex-direction: column;
+}
+
+.free-form-rule-card {
+  margin-top: 18px;
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--teal-soft);
+}
+
+.free-form-rule-card b {
+  color: #0d665f;
+  font-size: 12px;
+}
+
+.free-form-rule-card p,
+.free-form-found-list p,
+.free-form-featured p {
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.free-form-found-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 80px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed #cbdedc;
+  border-radius: 12px;
+  background: #fbfffe;
+}
+
+.free-form-found-list span {
+  height: fit-content;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #d9f3ee;
+  color: #0d665f;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.free-form-found-list p {
+  margin: 0;
+}
+
+.free-form-featured {
+  margin-top: 15px;
+}
+
+.free-form-featured .eyebrow {
+  font-size: 9px;
+}
+
+.free-form-featured p {
+  margin: 7px 0 0;
+}
+
+.free-form-featured b {
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.finish-free-form-button {
+  width: 100%;
+  margin-top: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.finish-free-form-button:hover:not(:disabled) {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.finish-free-form-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .word-hunt-score-row {
@@ -3541,6 +3721,7 @@ strong {
   }
 
   .path-cards {
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
 
@@ -3585,6 +3766,31 @@ strong {
 
   .library-count {
     display: none;
+  }
+
+  .library-section-title {
+    margin: 26px 0 12px;
+  }
+
+  .library-section-title h2 {
+    font-size: 20px;
+  }
+
+  .library-section-title > p {
+    display: none;
+  }
+
+  .free-form-library-list {
+    grid-template-columns: 1fr;
+  }
+
+  .free-form-library-card {
+    grid-template-columns: 116px minmax(0, 1fr);
+    min-height: 188px;
+  }
+
+  .free-form-library-visual > span {
+    font-size: 31px;
   }
 
   .word-hunt-library-card {

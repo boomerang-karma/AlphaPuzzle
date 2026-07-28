@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { getDailyPuzzle, getPuzzleById, PUZZLES } from "@/core/content/puzzles";
 import {
+  FREE_FORM_BOARDS,
+  getDailyFreeFormBoard,
+} from "@/core/content/free-form";
+import {
   getDailyWordHuntBox,
   WORD_HUNT_BOXES,
 } from "@/core/content/word-hunts";
@@ -14,6 +18,7 @@ import {
   PuzzleResult,
 } from "@/core/domain/puzzle";
 import { WordHuntBox, WordHuntResult } from "@/core/domain/word-hunt";
+import { FreeFormBoard, FreeFormResult } from "@/core/domain/free-form";
 import { getTodayKey } from "@/core/services/storage";
 import { Icon } from "@/shared/components/Icon";
 import { CompletionModal } from "@/features/rewards/CompletionModal";
@@ -24,6 +29,7 @@ import { ParentHub } from "@/features/parent/ParentHub";
 import { ProgressDashboard } from "@/features/progress/ProgressDashboard";
 import { PuzzleWorkspace } from "@/features/puzzle-play/PuzzleWorkspace";
 import { WordHuntGame } from "@/features/word-hunt/WordHuntGame";
+import { FreeFormGame } from "@/features/free-form/FreeFormGame";
 import { useAppStore } from "./use-app-store";
 
 type AppView = "play" | "explore" | "progress" | "grownups";
@@ -41,8 +47,12 @@ export function AppShell() {
   const [activePuzzle, setActivePuzzle] = useState<Puzzle>(() => getDailyPuzzle());
   const [inPuzzle, setInPuzzle] = useState(false);
   const [inWordHunt, setInWordHunt] = useState(false);
+  const [inFreeForm, setInFreeForm] = useState(false);
   const [activeWordHuntBox, setActiveWordHuntBox] = useState<WordHuntBox>(
     () => getDailyWordHuntBox(),
+  );
+  const [activeFreeFormBoard, setActiveFreeFormBoard] = useState<FreeFormBoard>(
+    () => getDailyFreeFormBoard(),
   );
   const [completion, setCompletion] = useState<PuzzleResult | null>(null);
 
@@ -67,6 +77,11 @@ export function AppShell() {
   const startWordHunt = (box: WordHuntBox = getDailyWordHuntBox()) => {
     setActiveWordHuntBox(box);
     setInWordHunt(true);
+  };
+
+  const startFreeForm = (board: FreeFormBoard = getDailyFreeFormBoard()) => {
+    setActiveFreeFormBoard(board);
+    setInFreeForm(true);
   };
 
   const updateAttempt = (puzzleId: string, attempt: PuzzleAttempt) => {
@@ -194,6 +209,47 @@ export function AppShell() {
     });
   };
 
+  const completeFreeForm = (result: FreeFormResult) => {
+    updateState((current) => {
+      const today = getTodayKey();
+      const yesterday = getTodayKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
+      const alreadyCompleted = current.progress.freeForm.completedBoardIds.includes(
+        result.boardId,
+      );
+      const nextBadges = [...current.progress.badges];
+      if (result.wordsFound.length >= 5 && !nextBadges.includes("Word Wilds Wonder")) {
+        nextBadges.push("Word Wilds Wonder");
+      }
+      const nextStreak =
+        current.progress.lastPlayedDate === today
+          ? current.progress.streak
+          : current.progress.lastPlayedDate === yesterday
+            ? current.progress.streak + 1
+            : 1;
+
+      return {
+        ...current,
+        progress: {
+          ...current.progress,
+          stars: current.progress.stars + (!alreadyCompleted && result.wordsFound.length >= 3 ? 2 : 0),
+          streak: nextStreak,
+          lastPlayedDate: today,
+          learnedWords: [...new Set([...current.progress.learnedWords, ...result.wordsFound])],
+          badges: nextBadges,
+          freeForm: {
+            totalWordsFound: current.progress.freeForm.totalWordsFound + result.wordsFound.length,
+            bestScore: Math.max(current.progress.freeForm.bestScore, result.score),
+            completedBoardIds:
+              !alreadyCompleted && result.wordsFound.length >= 3
+                ? [...current.progress.freeForm.completedBoardIds, result.boardId]
+                : current.progress.freeForm.completedBoardIds,
+            results: [...current.progress.freeForm.results, result],
+          },
+        },
+      };
+    });
+  };
+
   const finishOnboarding = (profile: LearnerProfile) => {
     updateState((current) => ({
       ...current,
@@ -209,6 +265,7 @@ export function AppShell() {
   const navigate = (nextView: AppView) => {
     setInPuzzle(false);
     setInWordHunt(false);
+    setInFreeForm(false);
     setView(nextView);
   };
 
@@ -272,6 +329,23 @@ export function AppShell() {
           onComplete={completeWordHunt}
           onFindAnother={() => {
             setInWordHunt(false);
+            setView("explore");
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (inFreeForm) {
+    return (
+      <div className={appClasses}>
+        <FreeFormGame
+          board={activeFreeFormBoard}
+          reducedMotion={state.settings.reducedMotion}
+          onBack={() => setInFreeForm(false)}
+          onComplete={completeFreeForm}
+          onFindAnother={() => {
+            setInFreeForm(false);
             setView("explore");
           }}
         />
@@ -372,6 +446,7 @@ export function AppShell() {
             onStartDaily={() => startPuzzle(dailyPuzzle)}
             wordHuntBox={activeWordHuntBox}
             onStartWordHunt={() => startWordHunt()}
+            onStartFreeForm={() => startFreeForm()}
             onExplore={() => setView("explore")}
           />
         ) : null}
@@ -382,6 +457,8 @@ export function AppShell() {
             onPlay={startPuzzle}
             wordHuntBoxes={WORD_HUNT_BOXES}
             onPlayWordHunt={startWordHunt}
+            freeFormBoards={FREE_FORM_BOARDS}
+            onPlayFreeForm={startFreeForm}
           />
         ) : null}
         {view === "progress" ? (
