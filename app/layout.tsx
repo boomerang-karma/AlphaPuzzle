@@ -4,14 +4,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Word Trails | A kinder crossword for curious kids",
   description:
-    "Offline-first educational crossword trails for ages 6–12, with clues, definitions, rewards, and parent-visible learning insights.",
+    "Offline-first crossword and word-finding games for ages 6–12, with clues, definitions, rewards, and parent-visible learning insights.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://word-trails.azurestaticapps.net",
   ),
   openGraph: {
     title: "Word Trails | A kinder crossword for curious kids",
     description:
-      "Short, rewarding crossword trails that grow vocabulary for ages 6–12.",
+      "Short crossword and word-finding games that grow vocabulary for ages 6–12.",
     type: "website",
     images: [
       {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Word Trails | A kinder crossword for curious kids",
     description:
-      "Short, rewarding crossword trails that grow vocabulary for ages 6–12.",
+      "Short crossword and word-finding games that grow vocabulary for ages 6–12.",
     images: ["/og.png"],
   },
   icons: {

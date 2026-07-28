@@ -1,18 +1,26 @@
 import type { CSSProperties } from "react";
 import { LearnerProgress, Puzzle } from "@/core/domain/puzzle";
+import { WordHuntBox } from "@/core/domain/word-hunt";
 import { Icon } from "@/shared/components/Icon";
 
 interface ExploreLibraryProps {
   puzzles: Puzzle[];
   progress: LearnerProgress;
   onPlay: (puzzle: Puzzle) => void;
+  wordHuntBox: WordHuntBox;
+  onPlayWordHunt: () => void;
 }
 
 export function ExploreLibrary({
   puzzles,
   progress,
   onPlay,
+  wordHuntBox,
+  onPlayWordHunt,
 }: ExploreLibraryProps) {
+  const wordHuntCompleted =
+    progress.wordHunt.completedBoxIds.includes(wordHuntBox.id);
+
   return (
     <section className="content-page">
       <div className="page-heading">
@@ -25,10 +33,49 @@ export function ExploreLibrary({
           </p>
         </div>
         <div className="library-count">
-          <strong>{puzzles.length}</strong>
-          <span>learning trails</span>
+          <strong>{puzzles.length + 1}</strong>
+          <span>learning games</span>
         </div>
       </div>
+
+      <article className="word-hunt-library-card">
+        <div className="word-hunt-library-visual" aria-hidden="true">
+          <span className="library-timer">
+            <Icon name="clock" /> 1:30
+          </span>
+          <span className="library-letter-grid">
+            {wordHuntBox.tiles.map((letter, index) => (
+              <i className={index < 3 ? "is-selected" : ""} key={`${letter}-${index}`}>
+                {letter}
+              </i>
+            ))}
+          </span>
+        </div>
+        <div className="library-card-content">
+          <div className="library-meta">
+            <span>Swipe game</span>
+            <span>Ages 6–12</span>
+            {wordHuntCompleted ? (
+              <span className="complete-pill">✓ Opened</span>
+            ) : null}
+          </div>
+          <span className="word-hunt-new-label">New mode</span>
+          <h2>{wordHuntBox.title}</h2>
+          <p>{wordHuntBox.description}</p>
+          <div className="library-footer">
+            <span>
+              {wordHuntBox.targets.length} targets · Neighbor letters only
+            </span>
+            <button
+              type="button"
+              className="small-primary-button"
+              onClick={onPlayWordHunt}
+            >
+              Open the box <Icon name="forward" />
+            </button>
+          </div>
+        </div>
+      </article>
 
       <div className="puzzle-library">
         {puzzles.map((puzzle, index) => {

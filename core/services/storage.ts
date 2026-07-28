@@ -16,6 +16,12 @@ export const defaultAppState: PersistedAppState = {
     attempts: {},
     results: [],
     badges: ["First Steps"],
+    wordHunt: {
+      totalWordsFound: 0,
+      bestScore: 0,
+      completedBoxIds: [],
+      results: [],
+    },
   },
   settings: {
     largeText: false,
@@ -45,6 +51,10 @@ export function loadAppState(): PersistedAppState {
         attempts: {
           ...defaultAppState.progress.attempts,
           ...parsed.progress?.attempts,
+        },
+        wordHunt: {
+          ...defaultAppState.progress.wordHunt,
+          ...parsed.progress?.wordHunt,
         },
       },
       settings: { ...defaultAppState.settings, ...parsed.settings },

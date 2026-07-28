@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  calculateWordScore,
+  canAddTile,
+  classifyWord,
+  createWordHuntResult,
+  isNeighbor,
+  pathToWord,
+} from "../core/services/word-hunt-engine.ts";
+import { WORD_HUNT_BOXES } from "../core/content/word-hunts.ts";
+
+const box = {
+  id: "test-box",
+  title: "Test Box",
+  theme: "Test",
+  emoji: "▦",
+  description: "Test",
+  size: 5,
+  durationSeconds: 90,
+  tiles: [
+    "F",
+    "O",
+    "X",
+    "S",
+    "T",
+    "A",
+    "C",
+    "E",
+    "A",
+    "R",
+    "R",
+    "I",
+    "V",
+    "E",
+    "R",
+    "M",
+    "O",
+    "O",
+    "N",
+    "B",
+    "L",
+    "E",
+    "A",
+    "F",
+    "S",
+  ],
+  targets: [
+    { word: "FOX", clue: "Animal", definition: "A fox." },
+    { word: "STAR", clue: "Sky", definition: "A star." },
+  ],
+  bonusWords: ["ACE"],
+};
+
+test("allows only side or diagonal neighbors without row wrapping", () => {
+  assert.equal(isNeighbor(0, 1, 5), true);
+  assert.equal(isNeighbor(0, 5, 5), true);
+  assert.equal(isNeighbor(0, 6, 5), true);
+  assert.equal(isNeighbor(4, 5, 5), false);
+  assert.equal(isNeighbor(0, 10, 5), false);
+});
+
+test("builds paths from neighboring tiles and prevents tile reuse", () => {
+  assert.equal(canAddTile([], 0, 5), true);
+  assert.equal(canAddTile([0], 1, 5), true);
+  assert.equal(canAddTile([0, 1], 0, 5), false);
+  assert.equal(canAddTile([0], 10, 5), false);
+  assert.equal(pathToWord(box.tiles, [0, 1, 2]), "FOX");
+});
+
+test("classifies target, bonus, duplicate, and invalid words", () => {
+  assert.equal(classifyWord(box, "FOX", []), "target");
+  assert.equal(classifyWord(box, "ACE", []), "bonus");
+  assert.equal(classifyWord(box, "FOX", ["FOX"]), "duplicate");
+  assert.equal(classifyWord(box, "XYZ", []), "invalid");
+  assert.ok(calculateWordScore("FOX", "target", 60) > 0);
+});
+
+test("awards three stars only when every target is found", () => {
+  const complete = createWordHuntResult({
+    box,
+    score: 1200,
+    foundWords: ["FOX", "STAR"],
+    timeRemaining: 24,
+  });
+  const partial = createWordHuntResult({
+    box,
+    score: 400,
+    foundWords: ["FOX"],
+    timeRemaining: 0,
+  });
+
+  assert.equal(complete.stars, 3);
+  assert.equal(complete.targetWordsFound, 2);
+  assert.equal(partial.stars, 1);
+  assert.equal(partial.targetWordsFound, 1);
+});
+
+test("every curated target can be traced through the shipped board", () => {
+  const shippedBox = WORD_HUNT_BOXES[0];
+
+  const canTrace = (word) => {
+    const search = (tileIndex, offset, used) => {
+      if (shippedBox.tiles[tileIndex] !== word[offset]) return false;
+      if (offset === word.length - 1) return true;
+
+      const nextUsed = new Set(used).add(tileIndex);
+      return shippedBox.tiles.some(
+        (_, nextIndex) =>
+          !nextUsed.has(nextIndex) &&
+          isNeighbor(tileIndex, nextIndex, shippedBox.size) &&
+          search(nextIndex, offset + 1, nextUsed),
+      );
+    };
+
+    return shippedBox.tiles.some((_, index) => search(index, 0, new Set()));
+  };
+
+  for (const target of shippedBox.targets) {
+    assert.equal(canTrace(target.word), true, `${target.word} must be traceable`);
+  }
+});

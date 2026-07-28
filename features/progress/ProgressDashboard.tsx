@@ -67,6 +67,18 @@ export function ProgressDashboard({
           </div>
           <small>Careful solving</small>
         </article>
+        <article className="stat-card mango">
+          <span className="stat-icon">
+            <Icon name="box" />
+          </span>
+          <div>
+            <strong>{progress.wordHunt.totalWordsFound}</strong>
+            <span>Puzzle Box finds</span>
+          </div>
+          <small>
+            Best {progress.wordHunt.bestScore.toLocaleString()}
+          </small>
+        </article>
       </div>
 
       <div className="progress-layout">

@@ -1,3 +1,5 @@
+import type { WordHuntProgress } from "@/core/domain/word-hunt";
+
 export type Direction = "across" | "down";
 
 export type Difficulty = "Sprout" | "Explorer" | "Trailblazer";
@@ -85,6 +87,7 @@ export interface LearnerProgress {
   attempts: Record<string, PuzzleAttempt>;
   results: PuzzleResult[];
   badges: string[];
+  wordHunt: WordHuntProgress;
 }
 
 export interface PersistedAppState {

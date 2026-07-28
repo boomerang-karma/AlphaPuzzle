@@ -9,6 +9,7 @@ interface HomeDashboardProps {
   dailyPuzzle: Puzzle;
   dailyCompleted: boolean;
   onStartDaily: () => void;
+  onStartWordHunt: () => void;
   onExplore: () => void;
 }
 
@@ -19,6 +20,7 @@ export function HomeDashboard({
   dailyPuzzle,
   dailyCompleted,
   onStartDaily,
+  onStartWordHunt,
   onExplore,
 }: HomeDashboardProps) {
   const firstName = name.trim().split(" ")[0] || "Explorer";
@@ -110,6 +112,39 @@ export function HomeDashboard({
           </div>
         </aside>
       </div>
+
+      <article className="puzzle-box-banner">
+        <div className="puzzle-box-banner-copy">
+          <span className="new-mode-pill">New game mode</span>
+          <span className="eyebrow">Fast fingers · growing vocabulary</span>
+          <h2>Open the Puzzle Box</h2>
+          <p>
+            Swipe through neighboring letters to find hidden nature words
+            before the timer runs out.
+          </p>
+          <button
+            type="button"
+            className="puzzle-box-banner-button"
+            onClick={onStartWordHunt}
+          >
+            Play Puzzle Box <Icon name="forward" />
+          </button>
+        </div>
+        <div className="puzzle-box-banner-art" aria-hidden="true">
+          <span className="banner-timer">
+            <Icon name="clock" /> 1:30
+          </span>
+          <span className="banner-grid">
+            {["F", "O", "X", "S", "T", "A", "R", "M", "E"].map(
+              (letter, index) => (
+                <i className={index < 3 ? "is-lit" : ""} key={`${letter}-${index}`}>
+                  {letter}
+                </i>
+              ),
+            )}
+          </span>
+        </div>
+      </article>
 
       <div className="section-heading">
         <div>

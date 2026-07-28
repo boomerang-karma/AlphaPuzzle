@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getDailyPuzzle, getPuzzleById, PUZZLES } from "@/core/content/puzzles";
+import { WORD_HUNT_BOXES } from "@/core/content/word-hunts";
 import {
   AccessibilitySettings,
   LearnerProfile,
@@ -9,6 +10,7 @@ import {
   PuzzleAttempt,
   PuzzleResult,
 } from "@/core/domain/puzzle";
+import { WordHuntResult } from "@/core/domain/word-hunt";
 import { getTodayKey } from "@/core/services/storage";
 import { Icon } from "@/shared/components/Icon";
 import { CompletionModal } from "@/features/rewards/CompletionModal";
@@ -18,6 +20,7 @@ import { OnboardingModal } from "@/features/onboarding/OnboardingModal";
 import { ParentHub } from "@/features/parent/ParentHub";
 import { ProgressDashboard } from "@/features/progress/ProgressDashboard";
 import { PuzzleWorkspace } from "@/features/puzzle-play/PuzzleWorkspace";
+import { WordHuntGame } from "@/features/word-hunt/WordHuntGame";
 import { useAppStore } from "./use-app-store";
 
 type AppView = "play" | "explore" | "progress" | "grownups";
@@ -34,6 +37,7 @@ export function AppShell() {
   const [view, setView] = useState<AppView>("play");
   const [activePuzzle, setActivePuzzle] = useState<Puzzle>(() => getDailyPuzzle());
   const [inPuzzle, setInPuzzle] = useState(false);
+  const [inWordHunt, setInWordHunt] = useState(false);
   const [completion, setCompletion] = useState<PuzzleResult | null>(null);
 
   const dailyPuzzle = useMemo(() => getDailyPuzzle(), []);
@@ -113,6 +117,72 @@ export function AppShell() {
     setCompletion(result);
   };
 
+  const completeWordHunt = (result: WordHuntResult) => {
+    updateState((current) => {
+      const today = getTodayKey();
+      const yesterday = getTodayKey(
+        new Date(Date.now() - 24 * 60 * 60 * 1000),
+      );
+      const alreadyCompleted =
+        current.progress.wordHunt.completedBoxIds.includes(result.boxId);
+      const boxCompleted =
+        result.targetWordsFound === result.totalTargetWords;
+      const nextBadges = [...current.progress.badges];
+      if (
+        result.targetWordsFound > 0 &&
+        !nextBadges.includes("Puzzle Box Finder")
+      ) {
+        nextBadges.push("Puzzle Box Finder");
+      }
+      if (
+        boxCompleted &&
+        result.timeRemaining >= 20 &&
+        !nextBadges.includes("Quick Thinker")
+      ) {
+        nextBadges.push("Quick Thinker");
+      }
+      const nextStreak =
+        current.progress.lastPlayedDate === today
+          ? current.progress.streak
+          : current.progress.lastPlayedDate === yesterday
+            ? current.progress.streak + 1
+            : 1;
+
+      return {
+        ...current,
+        progress: {
+          ...current.progress,
+          stars:
+            current.progress.stars +
+            (boxCompleted && !alreadyCompleted ? result.stars : 0),
+          streak: nextStreak,
+          lastPlayedDate: today,
+          learnedWords: [
+            ...new Set([...current.progress.learnedWords, ...result.foundWords]),
+          ],
+          badges: nextBadges,
+          wordHunt: {
+            totalWordsFound:
+              current.progress.wordHunt.totalWordsFound +
+              result.foundWords.length,
+            bestScore: Math.max(
+              current.progress.wordHunt.bestScore,
+              result.score,
+            ),
+            completedBoxIds:
+              boxCompleted && !alreadyCompleted
+                ? [
+                    ...current.progress.wordHunt.completedBoxIds,
+                    result.boxId,
+                  ]
+                : current.progress.wordHunt.completedBoxIds,
+            results: [...current.progress.wordHunt.results, result],
+          },
+        },
+      };
+    });
+  };
+
   const finishOnboarding = (profile: LearnerProfile) => {
     updateState((current) => ({
       ...current,
@@ -127,6 +197,7 @@ export function AppShell() {
 
   const navigate = (nextView: AppView) => {
     setInPuzzle(false);
+    setInWordHunt(false);
     setView(nextView);
   };
 
@@ -176,6 +247,23 @@ export function AppShell() {
             }}
           />
         ) : null}
+      </div>
+    );
+  }
+
+  if (inWordHunt) {
+    return (
+      <div className={appClasses}>
+        <WordHuntGame
+          box={WORD_HUNT_BOXES[0]}
+          reducedMotion={state.settings.reducedMotion}
+          onBack={() => setInWordHunt(false)}
+          onComplete={completeWordHunt}
+          onFindAnother={() => {
+            setInWordHunt(false);
+            setView("explore");
+          }}
+        />
       </div>
     );
   }
@@ -271,6 +359,7 @@ export function AppShell() {
               dailyPuzzle.id,
             )}
             onStartDaily={() => startPuzzle(dailyPuzzle)}
+            onStartWordHunt={() => setInWordHunt(true)}
             onExplore={() => setView("explore")}
           />
         ) : null}
@@ -279,6 +368,8 @@ export function AppShell() {
             puzzles={PUZZLES}
             progress={state.progress}
             onPlay={startPuzzle}
+            wordHuntBox={WORD_HUNT_BOXES[0]}
+            onPlayWordHunt={() => setInWordHunt(true)}
           />
         ) : null}
         {view === "progress" ? (

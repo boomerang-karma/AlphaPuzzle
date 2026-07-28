@@ -19,6 +19,7 @@ const ICONS: Record<string, ReactNode> = {
   trophy: "♛",
   book: "▤",
   clock: "◷",
+  box: "▦",
 };
 
 export function Icon({

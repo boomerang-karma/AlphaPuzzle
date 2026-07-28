@@ -1,7 +1,8 @@
 # Word Trails
 
-Word Trails is an offline-first educational crossword app for curious kids ages
-6–12. It turns a short crossword session into a gentle learning loop:
+Word Trails is an offline-first educational crossword and word-finding app for
+curious kids ages 6–12. It turns a short play session into a gentle learning
+loop:
 
 1. choose a themed trail;
 2. fill the grid with touch, keyboard, or the on-screen letter pad;
@@ -20,6 +21,8 @@ release.
   helpers.
 - `features/puzzle-play/`: responsive crossword grid, clue panel, hints,
   keyboard input, validation, and completion flow.
+- `features/word-hunt/`: timed Puzzle Box gameplay with swipe and tap paths,
+  neighbor-only selection, bonus words, scoring, and completion rewards.
 - `features/home/`, `features/explore/`, `features/progress/`: learner-facing
   discovery and progress views.
 - `features/onboarding/`, `features/parent/`, `features/rewards/`: profile
